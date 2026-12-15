@@ -1,20 +1,29 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Building2, Plus, X } from 'lucide-react';
 import { createDelegacion } from '../services/delegaciones';
+import type { Delegacion } from '../types/delegacion';
+
+interface DelegacionesManagerProps {
+  delegaciones: Delegacion[];
+  cargando: boolean;
+  errorCarga: string;
+  onCreada: (delegacion: Delegacion) => void;
+}
 
 export function DelegacionesManager({
   delegaciones,
   cargando,
   errorCarga,
   onCreada,
-}) {
+}: DelegacionesManagerProps) {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [nombre, setNombre] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setError('');
     setMensaje('');
@@ -26,8 +35,10 @@ export function DelegacionesManager({
       setNombre('');
       setMostrarFormulario(false);
       setMensaje(`Delegación "${nuevaDelegacion.nombre}" creada.`);
-    } catch (err) {
-      setError(err?.message || 'No se pudo crear la delegación.');
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : 'No se pudo crear la delegación.'
+      );
     } finally {
       setGuardando(false);
     }
