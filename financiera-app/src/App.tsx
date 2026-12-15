@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Landmark, LogOut, RefreshCw } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
 import { LoginAdmin } from './components/LoginAdmin';
 import {
   getCurrentSession,
@@ -12,17 +13,25 @@ import { useClientes } from './hooks/useClientes';
 import { useCondominios } from './hooks/useCondominios';
 import { ClientesView } from './views/ClientesView';
 import { CondominiosView } from './views/CondominiosView';
+import type { Delegacion } from './types/delegacion';
+
+type VistaActiva = 'clientes' | 'condominios';
+
+const VISTAS: { id: VistaActiva; etiqueta: string }[] = [
+  { id: 'clientes', etiqueta: 'Clientes' },
+  { id: 'condominios', etiqueta: 'Condominios' },
+];
 
 export default function App() {
-  const [usuario, setUsuario] = useState(null);
+  const [usuario, setUsuario] = useState<User | null>(null);
   const [verificandoSesion, setVerificandoSesion] = useState(true);
   const [errorSesion, setErrorSesion] = useState('');
-  const [delegaciones, setDelegaciones] = useState([]);
+  const [delegaciones, setDelegaciones] = useState<Delegacion[]>([]);
   const [cargandoDelegaciones, setCargandoDelegaciones] = useState(false);
   const [errorDelegaciones, setErrorDelegaciones] = useState('');
   const [errorCerrarSesion, setErrorCerrarSesion] = useState('');
   const [cerrandoSesion, setCerrandoSesion] = useState(false);
-  const [vistaActiva, setVistaActiva] = useState('clientes');
+  const [vistaActiva, setVistaActiva] = useState<VistaActiva>('clientes');
 
   const {
     clientes,
@@ -42,42 +51,12 @@ export default function App() {
     limpiarFiltros,
   } = useClientes();
 
-  useEffect(() => {
-    let activo = true;
-
-    getCurrentSession()
-      .then((user) => {
-        if (activo) setUsuario(user);
-      })
-      .catch((err) => {
-        if (activo) {
-          setUsuario(null);
-          setErrorSesion(
-            obtenerMensajeError(err, 'No se pudo verificar la sesión.')
-          );
-        }
-      })
-      .finally(() => {
-        if (activo) setVerificandoSesion(false);
-      });
-
-    const unsubscribe = subscribeAuthChanges((user) => {
-      setUsuario(user);
-      setErrorSesion('');
-    });
-
-    return () => {
-      activo = false;
-      unsubscribe();
-    };
-  }, []);
-
   const cargarDelegaciones = useCallback(async () => {
     setCargandoDelegaciones(true);
     setErrorDelegaciones('');
     try {
       setDelegaciones(await getDelegaciones());
-    } catch (err) {
+    } catch (err: unknown) {
       setErrorDelegaciones(
         obtenerMensajeError(err, 'Error al obtener las delegaciones.')
       );
@@ -86,13 +65,16 @@ export default function App() {
     }
   }, []);
 
-  const handleDelegacionActualizada = useCallback((actualizada) => {
-    setDelegaciones((actuales) =>
-      actuales.map((delegacion) =>
-        delegacion.id === actualizada.id ? actualizada : delegacion
-      )
-    );
-  }, []);
+  const handleDelegacionActualizada = useCallback(
+    (actualizada: Delegacion) => {
+      setDelegaciones((actuales) =>
+        actuales.map((delegacion) =>
+          delegacion.id === actualizada.id ? actualizada : delegacion
+        )
+      );
+    },
+    []
+  );
 
   const {
     condominios,
@@ -111,38 +93,72 @@ export default function App() {
     onDelegacionActualizada: handleDelegacionActualizada,
   });
 
+  const resetSesion = useCallback(() => {
+    resetClientes();
+    setDelegaciones([]);
+    setErrorDelegaciones('');
+    resetCondominios();
+    setVistaActiva('clientes');
+  }, [resetClientes, resetCondominios]);
+
+  const usuarioAutenticadoId = useRef<string | null>(null);
+  const manejarCambioAuth = useCallback(
+    (user: User | null) => {
+      const nuevoIdUsuario = user?.id ?? null;
+      if (usuarioAutenticadoId.current !== nuevoIdUsuario) {
+        usuarioAutenticadoId.current = nuevoIdUsuario;
+        if (user) {
+          void cargarClientes();
+          void cargarDelegaciones();
+        } else {
+          resetSesion();
+        }
+      }
+
+      setUsuario(user);
+      setErrorSesion('');
+    },
+    [cargarClientes, cargarDelegaciones, resetSesion]
+  );
+
   useEffect(() => {
-    if (!usuario) {
-      resetClientes();
-      setDelegaciones([]);
-      setErrorDelegaciones('');
-      resetCondominios();
-      setVistaActiva('clientes');
-      return;
-    }
+    let activo = true;
 
-    cargarClientes();
-    cargarDelegaciones();
-  }, [
-    usuario,
-    cargarClientes,
-    cargarDelegaciones,
-    resetClientes,
-    resetCondominios,
-  ]);
+    getCurrentSession()
+      .then((user) => {
+        if (activo) manejarCambioAuth(user);
+      })
+      .catch((err: unknown) => {
+        if (activo) {
+          setUsuario(null);
+          setErrorSesion(
+            obtenerMensajeError(err, 'No se pudo verificar la sesión.')
+          );
+        }
+      })
+      .finally(() => {
+        if (activo) setVerificandoSesion(false);
+      });
 
-  function handleLoginSuccess(user) {
-    setErrorSesion('');
-    setUsuario(user);
+    const unsubscribe = subscribeAuthChanges(manejarCambioAuth);
+
+    return () => {
+      activo = false;
+      unsubscribe();
+    };
+  }, [manejarCambioAuth]);
+
+  function handleLoginSuccess(user: User): void {
+    manejarCambioAuth(user);
   }
 
-  async function handleLogout() {
+  async function handleLogout(): Promise<void> {
     setErrorCerrarSesion('');
     setCerrandoSesion(true);
     try {
       await signOutAdmin();
-      setUsuario(null);
-    } catch (err) {
+      manejarCambioAuth(null);
+    } catch (err: unknown) {
       setErrorCerrarSesion(
         obtenerMensajeError(err, 'No se pudo cerrar la sesión.')
       );
@@ -151,7 +167,7 @@ export default function App() {
     }
   }
 
-  function handleDelegacionCreada(delegacion) {
+  function handleDelegacionCreada(delegacion: Delegacion): void {
     setDelegaciones((actuales) =>
       [...actuales, delegacion].sort((a, b) =>
         a.nombre.localeCompare(b.nombre, 'es')
@@ -159,7 +175,7 @@ export default function App() {
     );
   }
 
-  function handleCambiarVista(vista) {
+  function handleCambiarVista(vista: VistaActiva): void {
     setVistaActiva(vista);
     if (vista === 'condominios' && usuario) {
       cargarVistaCondominios();
@@ -264,17 +280,14 @@ export default function App() {
           aria-label="Vistas del panel"
           className="inline-flex self-start rounded-lg border border-slate-200 bg-white p-1"
         >
-          {[
-            ['clientes', 'Clientes'],
-            ['condominios', 'Condominios'],
-          ].map(([vista, etiqueta]) => (
+          {VISTAS.map(({ id, etiqueta }) => (
             <button
-              key={vista}
+              key={id}
               type="button"
-              aria-pressed={vistaActiva === vista}
-              onClick={() => handleCambiarVista(vista)}
+              aria-pressed={vistaActiva === id}
+              onClick={() => handleCambiarVista(id)}
               className={`rounded-md px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 ${
-                vistaActiva === vista
+                vistaActiva === id
                   ? 'bg-emerald-700 text-white'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
