@@ -14,9 +14,9 @@ select
   coalesce(sum(c.monto + c.monto * c.interes / 100.0), 0) as pago_total
 from public.condominios as co
 join public.delegaciones as d
-  on d.condominio_nombre = co.nombre_condominio
+  on d.condominio_id = co.id
 left join public.clientes as c
-  on c.delegacion_nombre = d.nombre_delegacion
+  on c.delegacion_id = d.id
 group by
   co.id,
   co.nombre_condominio,

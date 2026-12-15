@@ -4,11 +4,9 @@ alter table public.delegaciones enable row level security;
 
 revoke all privileges on table public.delegaciones
   from anon, authenticated, public;
-revoke update (condominio_nombre) on table public.delegaciones
-  from anon, authenticated, public;
 
 grant select, insert on table public.delegaciones to authenticated;
-grant update (condominio_nombre)
+grant update (condominio_id)
   on table public.delegaciones to authenticated;
 
 drop policy if exists delegaciones_authenticated_select
@@ -16,6 +14,8 @@ drop policy if exists delegaciones_authenticated_select
 drop policy if exists delegaciones_authenticated_insert
   on public.delegaciones;
 drop policy if exists delegaciones_authenticated_update_condominio
+  on public.delegaciones;
+drop policy if exists delegaciones_authenticated_update_condominio_by_id
   on public.delegaciones;
 
 create policy delegaciones_authenticated_select
@@ -30,11 +30,11 @@ create policy delegaciones_authenticated_insert
   to authenticated
   with check (true);
 
-create policy delegaciones_authenticated_update_condominio
+create policy delegaciones_authenticated_update_condominio_by_id
   on public.delegaciones
   for update
   to authenticated
-  using (condominio_nombre is null)
-  with check (condominio_nombre is not null);
+  using (condominio_id is null)
+  with check (condominio_id is not null);
 
 commit;

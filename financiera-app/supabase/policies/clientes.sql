@@ -6,7 +6,7 @@ revoke all privileges on table public.clientes
   from anon, authenticated, public;
 
 grant select, insert on table public.clientes to authenticated;
-grant update (nombre, monto, interes, fecha_pago, delegacion_nombre)
+grant update (nombre, monto, interes, fecha_pago, delegacion_id)
   on table public.clientes to authenticated;
 
 drop policy if exists clientes_authenticated_select on public.clientes;
