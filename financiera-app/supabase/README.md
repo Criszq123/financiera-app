@@ -4,10 +4,10 @@
 
 - `setup/01_clientes.sql`: crea la tabla base de clientes.
 - `setup/02_condominios.sql`: crea la tabla de condominios.
-- `setup/03_delegaciones.sql`: crea delegaciones, las relaciona con condominios por nombre y agrega su referencia por nombre a clientes.
+- `setup/03_delegaciones.sql`: crea delegaciones y relaciona clientes y condominios mediante sus IDs.
 - `seeds/clientes_ejemplo.sql`: agrega datos de ejemplo; es opcional.
 - `policies/clientes.sql`: políticas de lectura, inserción y edición de todos los campos del cliente.
-- `policies/delegaciones.sql`: políticas de lectura e inserción para delegaciones y permiso para asignarlas a un condominio.
+- `policies/delegaciones.sql`: políticas de lectura e inserción para delegaciones y permiso para asignarlas a un condominio mediante ID.
 - `policies/condominios.sql`: políticas de lectura e inserción para condominios.
 - `views/vista_condominio_delegaciones.sql`: resumen con una fila por delegación del condominio, con clientes, préstamos e intereses calculados.
 
