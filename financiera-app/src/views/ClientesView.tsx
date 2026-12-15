@@ -1,22 +1,14 @@
-import { ClientesTable } from '../components/ClientesTable';
-import { DelegacionesManager } from '../components/DelegacionesManager';
-import { FiltrosBar } from '../components/FiltrosBar';
-import { ResumenCards } from '../components/ResumenCards';
-import type { Cliente, DatosCliente } from '../types/clientes';
+import { ClientesTable } from '../components/ClientesTable.tsx';
+import { DelegacionesManager } from '../components/DelegacionesManager.tsx';
+import { FiltrosBar } from '../components/FiltrosBar.tsx';
+import { ResumenCards } from '../components/ResumenCards.tsx';
+import type {
+  Cliente,
+  DatosCliente,
+  FiltrosClientes,
+  OrdenClientes,
+} from '../types/clientes';
 import type { Delegacion } from '../types/delegacion';
-
-interface FiltrosClientes {
-  busqueda: string;
-  montoMin: string;
-  montoMax: string;
-  rangoInteres: string;
-  anioPago: string;
-}
-
-interface OrdenClientes {
-  campo: keyof Cliente;
-  direccion: 'asc' | 'desc';
-}
 
 interface ClientesViewProps {
   delegaciones: Delegacion[];

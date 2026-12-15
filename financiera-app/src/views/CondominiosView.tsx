@@ -1,6 +1,6 @@
-import { CondominioCreator } from '../components/CondominioCreator';
-import { CondominiosManager } from '../components/CondominiosManager';
-import { CondominiosTable } from '../components/CondominiosTable';
+import { CondominioCreator } from '../components/CondominioCreator.tsx';
+import { CondominiosManager } from '../components/CondominiosManager.tsx';
+import { CondominiosTable } from '../components/CondominiosTable.tsx';
 import type { Condominio, ResumenCondominioDelegacion } from '../types/condominio';
 import type { Delegacion } from '../types/delegacion';
 
