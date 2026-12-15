@@ -1,15 +1,21 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Building2, Plus, X } from 'lucide-react';
 import { obtenerMensajeError } from '../utils/errors';
+import type { Condominio } from '../types/condominio';
 
-export function CondominioCreator({ onCrear }) {
+interface CondominioCreatorProps {
+  onCrear: (nombre: string) => Promise<Condominio>;
+}
+
+export function CondominioCreator({ onCrear }: CondominioCreatorProps) {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [nombre, setNombre] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setError('');
     setMensaje('');
@@ -20,7 +26,7 @@ export function CondominioCreator({ onCrear }) {
       setNombre('');
       setMostrarFormulario(false);
       setMensaje(`Condominio "${condominio.nombre}" creado.`);
-    } catch (err) {
+    } catch (err: unknown) {
       setError(obtenerMensajeError(err, 'No se pudo crear el condominio.'));
     } finally {
       setGuardando(false);

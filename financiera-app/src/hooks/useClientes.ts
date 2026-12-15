@@ -1,5 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { Cliente, DatosCliente } from '../types/clientes';
+import type {
+  Cliente,
+  DatosCliente,
+  FiltrosClientes,
+  OrdenClientes,
+} from '../types/clientes';
 import {
   actualizarCliente,
   crearCliente,
@@ -8,7 +13,7 @@ import {
 import { obtenerMensajeError } from '../utils/errors';
 import { normalizarTexto } from '../utils/formatters';
 
-const FILTROS_INICIALES = {
+const FILTROS_INICIALES: FiltrosClientes = {
   busqueda: '',
   montoMin: '',
   montoMax: '',
@@ -16,12 +21,7 @@ const FILTROS_INICIALES = {
   anioPago: 'todos',
 };
 
-type FiltrosClientes = typeof FILTROS_INICIALES;
 type CampoOrdenCliente = keyof Cliente;
-type OrdenClientes = {
-  campo: CampoOrdenCliente;
-  direccion: 'asc' | 'desc';
-};
 
 export function useClientes() {
   const [clientes, setClientes] = useState<Cliente[]>([]);

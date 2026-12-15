@@ -1,7 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Save, X } from 'lucide-react';
+import { obtenerMensajeError } from '../utils/errors';
+import type { Cliente, DatosCliente } from '../types/clientes';
+import type { Delegacion } from '../types/delegacion';
 
-const FORMULARIO_INICIAL = {
+interface ClienteFormModalProps {
+  cliente: Cliente | null;
+  delegaciones: Delegacion[];
+  onGuardar: (datos: DatosCliente) => Promise<Cliente>;
+  onGuardado: (cliente: Cliente) => void;
+  onCerrar: () => void;
+}
+
+interface FormularioCliente {
+  nombre: string;
+  monto: string;
+  interes: string;
+  fecha_pago: string;
+  delegacion_id: string;
+}
+
+const FORMULARIO_INICIAL: FormularioCliente = {
   nombre: '',
   monto: '',
   interes: '',
@@ -18,9 +38,9 @@ export function ClienteFormModal({
   onGuardar,
   onGuardado,
   onCerrar,
-}) {
-  const dialogRef = useRef(null);
-  const [formulario, setFormulario] = useState(() =>
+}: ClienteFormModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [formulario, setFormulario] = useState<FormularioCliente>(() =>
     cliente
       ? {
           nombre: cliente.nombre,
@@ -43,11 +63,11 @@ export function ClienteFormModal({
     };
   }, []);
 
-  function actualizar(campo, valor) {
+  function actualizar(campo: keyof FormularioCliente, valor: string): void {
     setFormulario((actual) => ({ ...actual, [campo]: valor }));
   }
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setError('');
     setGuardando(true);
@@ -62,10 +82,12 @@ export function ClienteFormModal({
       });
       onGuardado(clienteGuardado);
       onCerrar();
-    } catch (err) {
+    } catch (err: unknown) {
       setError(
-        err?.message ||
+        obtenerMensajeError(
+          err,
           `No se pudo ${cliente ? 'actualizar' : 'crear'} el cliente.`
+        )
       );
     } finally {
       setGuardando(false);

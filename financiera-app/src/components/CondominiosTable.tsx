@@ -1,7 +1,20 @@
 import { AlertCircle, RefreshCw, SearchX } from 'lucide-react';
 import { formatearMoneda } from '../utils/formatters';
+import type { ResumenCondominioDelegacion } from '../types/condominio';
 
-export function CondominiosTable({ resumen, cargando, error, onReintentar }) {
+interface CondominiosTableProps {
+  resumen: ResumenCondominioDelegacion[];
+  cargando: boolean;
+  error: string;
+  onReintentar: () => Promise<void>;
+}
+
+export function CondominiosTable({
+  resumen,
+  cargando,
+  error,
+  onReintentar,
+}: CondominiosTableProps) {
   if (cargando) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">

@@ -1,4 +1,13 @@
 import { RotateCcw, Search, X } from 'lucide-react';
+import type { FiltrosClientes } from '../types/clientes';
+
+interface FiltrosBarProps {
+  filtros: FiltrosClientes;
+  aniosPagoDisponibles: string[];
+  hayFiltrosActivos: boolean;
+  onChange: (filtros: FiltrosClientes) => void;
+  onLimpiar: () => void;
+}
 
 export function FiltrosBar({
   filtros,
@@ -6,8 +15,8 @@ export function FiltrosBar({
   hayFiltrosActivos,
   onChange,
   onLimpiar,
-}) {
-  function actualizar(campo, valor) {
+}: FiltrosBarProps) {
+  function actualizar(campo: keyof FiltrosClientes, valor: string): void {
     onChange({ ...filtros, [campo]: valor });
   }
 

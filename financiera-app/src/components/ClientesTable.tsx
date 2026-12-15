@@ -1,10 +1,28 @@
 import { useState } from 'react';
 import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, RefreshCw, SearchX } from 'lucide-react';
-import { ClienteFormModal } from './ClienteFormModal';
+import { ClienteFormModal } from './ClienteFormModal.tsx';
 import { formatearFecha, formatearMoneda, formatearPorcentaje } from '../utils/formatters';
-import { obtenerMensajeError } from '../utils/errors';
+import type { Cliente, DatosCliente, OrdenClientes } from '../types/clientes';
+import type { Delegacion } from '../types/delegacion';
 
-const COLUMNAS = [
+interface ClientesTableProps {
+  clientes: Cliente[];
+  delegaciones: Delegacion[];
+  cargando: boolean;
+  error: string;
+  orden: OrdenClientes;
+  onOrdenar: (campo: keyof Cliente) => void;
+  onCrearCliente: (datos: DatosCliente) => Promise<Cliente>;
+  onActualizarCliente: (
+    clienteId: number,
+    datos: DatosCliente
+  ) => Promise<Cliente>;
+  onReintentar: () => Promise<void>;
+  onLimpiarFiltros: () => void;
+  hayFiltrosActivos: boolean;
+}
+
+const COLUMNAS: { campo: keyof Cliente; etiqueta: string }[] = [
   { campo: 'nombre', etiqueta: 'Cliente' },
   { campo: 'monto', etiqueta: 'Monto' },
   { campo: 'interes', etiqueta: 'Interés' },
@@ -24,8 +42,8 @@ export function ClientesTable({
   onReintentar,
   onLimpiarFiltros,
   hayFiltrosActivos,
-}) {
-  const [clienteEditando, setClienteEditando] = useState(null);
+}: ClientesTableProps) {
+  const [clienteEditando, setClienteEditando] = useState<Cliente | null>(null);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState('');
 
@@ -35,13 +53,13 @@ export function ClientesTable({
     setMostrarFormulario(true);
   }
 
-  function abrirEditar(cliente) {
+  function abrirEditar(cliente: Cliente): void {
     setErrorGuardado('');
     setClienteEditando(cliente);
     setMostrarFormulario(true);
   }
 
-  async function guardarCliente(datos) {
+  async function guardarCliente(datos: DatosCliente): Promise<Cliente> {
     if (clienteEditando) {
       return onActualizarCliente(clienteEditando.id, datos);
     }

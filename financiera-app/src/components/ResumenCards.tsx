@@ -1,7 +1,18 @@
 import { Percent, Users, Wallet } from 'lucide-react';
 import { formatearMoneda, formatearPorcentaje } from '../utils/formatters';
+import type { Cliente } from '../types/clientes';
 
-export function ResumenCards({ clientesFiltrados, totalClientes, cargando }) {
+interface ResumenCardsProps {
+  clientesFiltrados: Cliente[];
+  totalClientes: number;
+  cargando: boolean;
+}
+
+export function ResumenCards({
+  clientesFiltrados,
+  totalClientes,
+  cargando,
+}: ResumenCardsProps) {
   const cantidad = clientesFiltrados.length;
   const sumaMontos = clientesFiltrados.reduce((acc, c) => acc + c.monto, 0);
   const promedioInteres =

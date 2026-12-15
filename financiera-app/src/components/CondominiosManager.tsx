@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import {
   Building2,
   Check,
@@ -6,9 +7,25 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { obtenerMensajeError } from '../utils/errors';
+import type { Condominio } from '../types/condominio';
+import type { Delegacion } from '../types/delegacion';
 
 const CLASE_SELECT =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600';
+
+interface CondominiosManagerProps {
+  condominios: Condominio[];
+  delegaciones: Delegacion[];
+  cargando: boolean;
+  cargandoDelegaciones: boolean;
+  error: string;
+  errorDelegaciones: string;
+  onAsignar: (
+    delegacionId: number,
+    condominioId: number
+  ) => Promise<Delegacion>;
+  onReintentar: () => Promise<void>;
+}
 
 export function CondominiosManager({
   condominios,
@@ -19,8 +36,10 @@ export function CondominiosManager({
   errorDelegaciones,
   onAsignar,
   onReintentar,
-}) {
-  const [condominioAbierto, setCondominioAbierto] = useState(null);
+}: CondominiosManagerProps) {
+  const [condominioAbierto, setCondominioAbierto] = useState<number | null>(
+    null
+  );
   const [delegacionSeleccionada, setDelegacionSeleccionada] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [errorAsignacion, setErrorAsignacion] = useState('');
@@ -30,7 +49,10 @@ export function CondominiosManager({
     (delegacion) => delegacion.condominio_id === null
   );
 
-  async function handleSubmit(event, condominio) {
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+    condominio: Condominio
+  ): Promise<void> {
     event.preventDefault();
     setErrorAsignacion('');
     setMensaje('');
@@ -50,7 +72,7 @@ export function CondominiosManager({
       setMensaje(
         `La delegación "${delegacion.nombre}" quedó asignada a "${condominio.nombre}".`
       );
-    } catch (err) {
+    } catch (err: unknown) {
       setErrorAsignacion(
         obtenerMensajeError(
           err,

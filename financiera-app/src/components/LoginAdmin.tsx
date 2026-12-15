@@ -1,16 +1,23 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { Eye, EyeOff, Landmark, Lock, Mail } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { signInAdmin } from '../services/auth';
+import { obtenerMensajeError } from '../utils/errors';
 
-export function LoginAdmin({ onSuccess }) {
+interface LoginAdminProps {
+  onSuccess: (user: User) => void;
+}
+
+export function LoginAdmin({ onSuccess }: LoginAdminProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
     setError('');
     setCargando(true);
@@ -18,8 +25,8 @@ export function LoginAdmin({ onSuccess }) {
     try {
       const user = await signInAdmin({ email, password });
       onSuccess(user);
-    } catch (err) {
-      setError(err?.message || 'No se pudo iniciar sesión.');
+    } catch (err: unknown) {
+      setError(obtenerMensajeError(err, 'No se pudo iniciar sesión.'));
     } finally {
       setCargando(false);
     }

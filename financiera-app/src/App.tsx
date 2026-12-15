@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Landmark, LogOut, RefreshCw } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
-import { LoginAdmin } from './components/LoginAdmin';
+import { LoginAdmin } from './components/LoginAdmin.tsx';
 import {
   getCurrentSession,
   signOutAdmin,
@@ -11,8 +11,8 @@ import { getDelegaciones } from './services/delegaciones';
 import { obtenerMensajeError } from './utils/errors';
 import { useClientes } from './hooks/useClientes';
 import { useCondominios } from './hooks/useCondominios';
-import { ClientesView } from './views/ClientesView';
-import { CondominiosView } from './views/CondominiosView';
+import { ClientesView } from './views/ClientesView.tsx';
+import { CondominiosView } from './views/CondominiosView.tsx';
 import type { Delegacion } from './types/delegacion';
 
 type VistaActiva = 'clientes' | 'condominios';
