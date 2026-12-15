@@ -37,3 +37,6 @@ Thumbs.db
 *.sln
 *.sw?
 *.local
+package-lock.json
+package.json
+pnpm-lock.yaml
