@@ -27,7 +27,7 @@ export function CondominiosManager({
   const [mensaje, setMensaje] = useState('');
 
   const delegacionesDisponibles = delegaciones.filter(
-    (delegacion) => !delegacion.condominio_nombre
+    (delegacion) => delegacion.condominio_id === null
   );
 
   async function handleSubmit(event, condominio) {
@@ -45,7 +45,7 @@ export function CondominiosManager({
 
     setGuardando(true);
     try {
-      await onAsignar(delegacion.id, condominio.nombre);
+      await onAsignar(delegacion.id, condominio.id);
       setDelegacionSeleccionada('');
       setMensaje(
         `La delegación "${delegacion.nombre}" quedó asignada a "${condominio.nombre}".`
@@ -101,8 +101,7 @@ export function CondominiosManager({
           {condominios.map((condominio) => {
             const abierto = condominioAbierto === condominio.id;
             const delegacionesAsignadas = delegaciones.filter(
-              (delegacion) =>
-                delegacion.condominio_nombre === condominio.nombre
+              (delegacion) => delegacion.condominio_id === condominio.id
             );
             const disponibles = delegacionesDisponibles.length > 0;
             const panelId = `asignar-delegacion-${condominio.id}`;

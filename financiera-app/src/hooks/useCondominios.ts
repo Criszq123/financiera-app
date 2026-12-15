@@ -80,10 +80,10 @@ export function useCondominios({
   );
 
   const handleAsignarDelegacion = useCallback(
-    async (delegacionId: number, nombreCondominio: string) => {
+    async (delegacionId: number, condominioId: number) => {
       const actualizada = await asignarDelegacionACondominio(
         delegacionId,
-        nombreCondominio
+        condominioId
       );
       onDelegacionActualizada(actualizada);
       await cargarResumenCondominios();

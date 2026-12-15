@@ -1,5 +1,5 @@
 export interface Delegacion {
   id: number;
   nombre: string;
-  condominio_nombre: string | null;
+  condominio_id: number | null;
 }

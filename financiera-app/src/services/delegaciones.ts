@@ -4,7 +4,7 @@ import type { Delegacion } from '../types/delegacion';
 interface RegistroDelegacion {
   id: number;
   nombre_delegacion: string;
-  condominio_nombre: string | null;
+  condominio_id: number | string | null;
 }
 
 function requireSupabase() {
@@ -20,7 +20,7 @@ export async function getDelegaciones(): Promise<Delegacion[]> {
   const client = requireSupabase();
   const { data, error } = await client
     .from('delegaciones')
-    .select('id, nombre_delegacion, condominio_nombre')
+    .select('id, nombre_delegacion, condominio_id')
     .order('nombre_delegacion', { ascending: true });
 
   if (error) {
@@ -30,7 +30,8 @@ export async function getDelegaciones(): Promise<Delegacion[]> {
   return ((data ?? []) as RegistroDelegacion[]).map((delegacion) => ({
     id: Number(delegacion.id),
     nombre: String(delegacion.nombre_delegacion).trim(),
-    condominio_nombre: delegacion.condominio_nombre,
+    condominio_id:
+      delegacion.condominio_id === null ? null : Number(delegacion.condominio_id),
   }));
 }
 
@@ -44,7 +45,7 @@ export async function createDelegacion(nombre: string): Promise<Delegacion> {
   const { data, error } = await client
     .from('delegaciones')
     .insert({ nombre_delegacion: cleanNombre })
-    .select('id, nombre_delegacion, condominio_nombre')
+    .select('id, nombre_delegacion, condominio_id')
     .single();
 
   if (error) {
@@ -62,30 +63,30 @@ export async function createDelegacion(nombre: string): Promise<Delegacion> {
   return {
     id: Number(registro.id),
     nombre: String(registro.nombre_delegacion).trim(),
-    condominio_nombre: registro.condominio_nombre,
+    condominio_id:
+      registro.condominio_id === null ? null : Number(registro.condominio_id),
   };
 }
 
 export async function asignarDelegacionACondominio(
   delegacionId: number,
-  nombreCondominio: string
+  condominioId: number
 ): Promise<Delegacion> {
   if (!Number.isInteger(delegacionId) || delegacionId <= 0) {
     throw new Error('Selecciona una delegación válida.');
   }
 
-  const nombreLimpio = nombreCondominio.trim();
-  if (!nombreLimpio) {
+  if (!Number.isInteger(condominioId) || condominioId <= 0) {
     throw new Error('Selecciona un condominio válido.');
   }
 
   const client = requireSupabase();
   const { data, error } = await client
     .from('delegaciones')
-    .update({ condominio_nombre: nombreLimpio })
+    .update({ condominio_id: condominioId })
     .eq('id', delegacionId)
-    .is('condominio_nombre', null)
-    .select('id, nombre_delegacion, condominio_nombre')
+    .is('condominio_id', null)
+    .select('id, nombre_delegacion, condominio_id')
     .maybeSingle();
 
   if (error) {
@@ -105,6 +106,7 @@ export async function asignarDelegacionACondominio(
   return {
     id: Number(delegacion.id),
     nombre: String(delegacion.nombre_delegacion).trim(),
-    condominio_nombre: delegacion.condominio_nombre,
+    condominio_id:
+      delegacion.condominio_id === null ? null : Number(delegacion.condominio_id),
   };
 }

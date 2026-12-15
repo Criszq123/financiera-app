@@ -7,8 +7,15 @@ interface RegistroCliente {
   monto?: unknown;
   interes?: unknown;
   fecha_pago?: unknown;
-  delegacion_nombre?: unknown;
+  delegacion_id?: number | string | null;
+  delegacion?: {
+    id?: number | string | null;
+    nombre_delegacion?: unknown;
+  } | null;
 }
+
+const COLUMNAS_CLIENTE =
+  'id, nombre, monto, interes, fecha_pago, delegacion_id, delegacion:delegaciones!clientes_delegacion_id_fkey(id, nombre_delegacion)';
 
 export async function getClientes(): Promise<Cliente[]> {
   if (!isSupabaseConfigured || !supabase) {
@@ -19,7 +26,7 @@ export async function getClientes(): Promise<Cliente[]> {
 
   const { data, error } = await supabase
     .from('clientes')
-    .select('id, nombre, monto, interes, fecha_pago, delegacion_nombre')
+    .select(COLUMNAS_CLIENTE)
     .order('fecha_pago', { ascending: false });
 
   if (error) {
@@ -35,7 +42,7 @@ function prepararDatosCliente(cliente: DatosCliente): DatosCliente {
     monto: cliente.monto,
     interes: cliente.interes,
     fecha_pago: cliente.fecha_pago,
-    delegacion_nombre: cliente.delegacion_nombre.trim(),
+    delegacion_id: cliente.delegacion_id,
   };
 
   if (!datos.nombre) {
@@ -54,7 +61,10 @@ function prepararDatosCliente(cliente: DatosCliente): DatosCliente {
   if (!datos.fecha_pago) {
     throw new Error('Selecciona la fecha de pago.');
   }
-  if (!datos.delegacion_nombre) {
+  if (
+    !Number.isInteger(datos.delegacion_id) ||
+    datos.delegacion_id <= 0
+  ) {
     throw new Error('Selecciona una delegación.');
   }
 
@@ -71,7 +81,7 @@ export async function crearCliente(cliente: DatosCliente): Promise<Cliente> {
   const { data, error } = await supabase
     .from('clientes')
     .insert(prepararDatosCliente(cliente))
-    .select('id, nombre, monto, interes, fecha_pago, delegacion_nombre')
+    .select(COLUMNAS_CLIENTE)
     .single();
 
   if (error) {
@@ -99,7 +109,7 @@ export async function actualizarCliente(
     .from('clientes')
     .update(prepararDatosCliente(cliente))
     .eq('id', clienteId)
-    .select('id, nombre, monto, interes, fecha_pago, delegacion_nombre')
+    .select(COLUMNAS_CLIENTE)
     .single();
 
   if (error) {
@@ -123,6 +133,10 @@ function normalizarLista(registros: readonly RegistroCliente[]): Cliente[] {
     monto: Number(item.monto) || 0,
     interes: Number(item.interes) || 0,
     fecha_pago: String(item.fecha_pago ?? '').trim(),
-    delegacion_nombre: String(item.delegacion_nombre ?? '').trim(),
+    delegacion_id:
+      item.delegacion_id !== null && item.delegacion_id !== undefined
+        ? Number(item.delegacion_id)
+        : null,
+    delegacion_nombre: String(item.delegacion?.nombre_delegacion ?? '').trim(),
   }));
 }

@@ -6,7 +6,7 @@ const FORMULARIO_INICIAL = {
   monto: '',
   interes: '',
   fecha_pago: '',
-  delegacion_nombre: '',
+  delegacion_id: '',
 };
 
 const CLASE_INPUT =
@@ -27,7 +27,7 @@ export function ClienteFormModal({
           monto: String(cliente.monto),
           interes: String(cliente.interes),
           fecha_pago: cliente.fecha_pago,
-          delegacion_nombre: cliente.delegacion_nombre,
+          delegacion_id: String(cliente.delegacion_id ?? ''),
         }
       : FORMULARIO_INICIAL
   );
@@ -58,7 +58,7 @@ export function ClienteFormModal({
         monto: Number(formulario.monto),
         interes: Number(formulario.interes),
         fecha_pago: formulario.fecha_pago,
-        delegacion_nombre: formulario.delegacion_nombre,
+        delegacion_id: Number(formulario.delegacion_id),
       });
       onGuardado(clienteGuardado);
       onCerrar();
@@ -199,9 +199,9 @@ export function ClienteFormModal({
             </label>
             <select
               id="cliente-form-delegacion"
-              value={formulario.delegacion_nombre}
+              value={formulario.delegacion_id}
               onChange={(event) =>
-                actualizar('delegacion_nombre', event.target.value)
+                actualizar('delegacion_id', event.target.value)
               }
               required
               disabled={delegaciones.length === 0}
@@ -213,7 +213,7 @@ export function ClienteFormModal({
                   : 'Crea una delegación primero'}
               </option>
               {delegaciones.map((delegacion) => (
-                <option key={delegacion.id} value={delegacion.nombre}>
+                <option key={delegacion.id} value={delegacion.id}>
                   {delegacion.nombre}
                 </option>
               ))}
