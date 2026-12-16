@@ -1,5 +1,11 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import type { Cliente, DatosCliente } from '../types/clientes';
+import type {
+  Cliente,
+  DatosCliente,
+  FiltrosClientes,
+  OrdenClientes,
+  ResultadoConsultaClientes,
+} from '../types/clientes';
 
 interface RegistroCliente {
   id?: number | string | null;
@@ -8,14 +14,86 @@ interface RegistroCliente {
   interes?: unknown;
   fecha_pago?: unknown;
   delegacion_id?: number | string | null;
+  delegacion_nombre?: unknown;
   delegacion?: {
     id?: number | string | null;
     nombre_delegacion?: unknown;
   } | null;
 }
 
+interface RespuestaRpcClientes {
+  items?: RegistroCliente[] | null;
+  resumen?: {
+    cantidad?: number | string | null;
+    total_clientes?: number | string | null;
+    suma_montos?: number | string | null;
+    promedio_interes?: number | string | null;
+    monto_promedio?: number | string | null;
+  } | null;
+  anios_disponibles?: unknown[] | null;
+}
+
 const COLUMNAS_CLIENTE =
   'id, nombre, monto, interes, fecha_pago, delegacion_id, delegacion:delegaciones!clientes_delegacion_id_fkey(id, nombre_delegacion)';
+
+function parsearNumeroOpcional(valor: string): number | null {
+  const limpio = valor.trim();
+  if (!limpio) return null;
+  const numero = Number(limpio);
+  return Number.isFinite(numero) ? numero : null;
+}
+
+interface OpcionesPaginacion {
+  limit?: number | null;
+  offset?: number;
+}
+
+export async function consultarClientes(
+  filtros: FiltrosClientes,
+  orden: OrdenClientes,
+  paginacion: OpcionesPaginacion = {}
+): Promise<ResultadoConsultaClientes> {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error(
+      'Supabase no está configurado define tus claves en .env.'
+    );
+  }
+
+  const { data, error } = await supabase.rpc('consultar_clientes', {
+    p_busqueda: filtros.busqueda,
+    p_monto_min: parsearNumeroOpcional(filtros.montoMin),
+    p_monto_max: parsearNumeroOpcional(filtros.montoMax),
+    p_rango_interes: filtros.rangoInteres,
+    p_anio_pago: filtros.anioPago,
+    p_orden_campo: orden.campo,
+    p_orden_direccion: orden.direccion,
+    p_limit: paginacion.limit ?? null,
+    p_offset: paginacion.offset ?? 0,
+  });
+
+  if (error) {
+    throw new Error(`Error al consultar Supabase: ${error.message}`);
+  }
+
+  const respuesta = (data ?? {}) as RespuestaRpcClientes;
+  const resumen = respuesta.resumen ?? {};
+
+  return {
+    items: normalizarLista((respuesta.items ?? []) as RegistroCliente[]),
+    resumen: {
+      cantidad: Number(resumen.cantidad) || 0,
+      totalClientes: Number(resumen.total_clientes) || 0,
+      sumaMontos: Number(resumen.suma_montos) || 0,
+      promedioInteres: Number(resumen.promedio_interes) || 0,
+      montoPromedio: Number(resumen.monto_promedio) || 0,
+    },
+    aniosDisponibles: Array.isArray(respuesta.anios_disponibles)
+      ? respuesta.anios_disponibles
+          .map((anio) => String(anio ?? '').trim())
+          .filter((anio) => /^\d{4}$/.test(anio))
+      : [],
+  };
+}
 
 export async function getClientes(): Promise<Cliente[]> {
   if (!isSupabaseConfigured || !supabase) {
@@ -137,6 +215,8 @@ function normalizarLista(registros: readonly RegistroCliente[]): Cliente[] {
       item.delegacion_id !== null && item.delegacion_id !== undefined
         ? Number(item.delegacion_id)
         : null,
-    delegacion_nombre: String(item.delegacion?.nombre_delegacion ?? '').trim(),
+    delegacion_nombre: String(
+      item.delegacion_nombre ?? item.delegacion?.nombre_delegacion ?? ''
+    ).trim(),
   }));
 }

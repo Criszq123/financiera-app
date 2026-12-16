@@ -21,6 +21,20 @@ export interface OrdenClientes {
   direccion: 'asc' | 'desc';
 }
 
+export interface ResumenClientes {
+  cantidad: number;
+  totalClientes: number;
+  sumaMontos: number;
+  promedioInteres: number;
+  montoPromedio: number;
+}
+
+export interface ResultadoConsultaClientes {
+  items: Cliente[];
+  resumen: ResumenClientes;
+  aniosDisponibles: string[];
+}
+
 export type DatosCliente = Omit<
   Cliente,
   'id' | 'delegacion_id' | 'delegacion_nombre'
