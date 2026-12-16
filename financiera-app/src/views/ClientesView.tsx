@@ -7,6 +7,7 @@ import type {
   DatosCliente,
   FiltrosClientes,
   OrdenClientes,
+  ResumenClientes,
 } from '../types/clientes';
 import type { Delegacion } from '../types/delegacion';
 
@@ -16,7 +17,7 @@ interface ClientesViewProps {
   errorDelegaciones: string;
   onDelegacionCreada: (delegacion: Delegacion) => void;
   clientes: Cliente[];
-  totalClientes: number;
+  resumen: ResumenClientes;
   cargandoClientes: boolean;
   errorClientes: string;
   orden: OrdenClientes;
@@ -32,6 +33,11 @@ interface ClientesViewProps {
   hayFiltrosActivos: boolean;
   onCambiarFiltros: (filtros: FiltrosClientes) => void;
   onLimpiarFiltros: () => void;
+  pagina: number;
+  porPagina: number;
+  totalPaginas: number;
+  onCambiarPagina: (pagina: number) => void;
+  onCambiarPorPagina: (porPagina: number) => void;
 }
 
 export function ClientesView({
@@ -40,7 +46,7 @@ export function ClientesView({
   errorDelegaciones,
   onDelegacionCreada,
   clientes,
-  totalClientes,
+  resumen,
   cargandoClientes,
   errorClientes,
   orden,
@@ -53,6 +59,11 @@ export function ClientesView({
   hayFiltrosActivos,
   onCambiarFiltros,
   onLimpiarFiltros,
+  pagina,
+  porPagina,
+  totalPaginas,
+  onCambiarPagina,
+  onCambiarPorPagina,
 }: ClientesViewProps) {
   return (
     <>
@@ -62,11 +73,7 @@ export function ClientesView({
         errorCarga={errorDelegaciones}
         onCreada={onDelegacionCreada}
       />
-      <ResumenCards
-        clientesFiltrados={clientes}
-        totalClientes={totalClientes}
-        cargando={cargandoClientes}
-      />
+      <ResumenCards resumen={resumen} cargando={cargandoClientes} />
       <FiltrosBar
         filtros={filtros}
         aniosPagoDisponibles={aniosPagoDisponibles}
@@ -86,6 +93,12 @@ export function ClientesView({
         onReintentar={onReintentarClientes}
         onLimpiarFiltros={onLimpiarFiltros}
         hayFiltrosActivos={hayFiltrosActivos}
+        pagina={pagina}
+        porPagina={porPagina}
+        totalPaginas={totalPaginas}
+        totalFiltrados={resumen.cantidad}
+        onCambiarPagina={onCambiarPagina}
+        onCambiarPorPagina={onCambiarPorPagina}
       />
     </>
   );

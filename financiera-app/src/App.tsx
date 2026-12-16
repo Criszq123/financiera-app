@@ -34,13 +34,18 @@ export default function App() {
   const [vistaActiva, setVistaActiva] = useState<VistaActiva>('clientes');
 
   const {
-    clientes,
     clientesFiltradosYOrdenados,
+    resumen,
     cargando,
     errorClientes,
     filtros,
     setFiltros,
     orden,
+    pagina,
+    porPagina,
+    totalPaginas,
+    setPagina,
+    setPorPagina,
     aniosPagoDisponibles,
     hayFiltrosActivos,
     cargarClientes,
@@ -304,7 +309,7 @@ export default function App() {
             errorDelegaciones={errorDelegaciones}
             onDelegacionCreada={handleDelegacionCreada}
             clientes={clientesFiltradosYOrdenados}
-            totalClientes={clientes.length}
+            resumen={resumen}
             cargandoClientes={cargando}
             errorClientes={errorClientes}
             orden={orden}
@@ -317,6 +322,11 @@ export default function App() {
             hayFiltrosActivos={hayFiltrosActivos}
             onCambiarFiltros={setFiltros}
             onLimpiarFiltros={limpiarFiltros}
+            pagina={pagina}
+            porPagina={porPagina}
+            totalPaginas={totalPaginas}
+            onCambiarPagina={setPagina}
+            onCambiarPorPagina={setPorPagina}
           />
         ) : (
           <CondominiosView

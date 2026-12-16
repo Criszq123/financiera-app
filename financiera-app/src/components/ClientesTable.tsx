@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, RefreshCw, SearchX } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  RefreshCw,
+  SearchX,
+} from 'lucide-react';
 import { ClienteFormModal } from './ClienteFormModal.tsx';
 import { formatearFecha, formatearMoneda, formatearPorcentaje } from '../utils/formatters';
 import type { Cliente, DatosCliente, OrdenClientes } from '../types/clientes';
@@ -20,6 +31,12 @@ interface ClientesTableProps {
   onReintentar: () => Promise<void>;
   onLimpiarFiltros: () => void;
   hayFiltrosActivos: boolean;
+  pagina: number;
+  porPagina: number;
+  totalPaginas: number;
+  totalFiltrados: number;
+  onCambiarPagina: (pagina: number) => void;
+  onCambiarPorPagina: (porPagina: number) => void;
 }
 
 const COLUMNAS: { campo: keyof Cliente; etiqueta: string }[] = [
@@ -42,6 +59,12 @@ export function ClientesTable({
   onReintentar,
   onLimpiarFiltros,
   hayFiltrosActivos,
+  pagina,
+  porPagina,
+  totalPaginas,
+  totalFiltrados,
+  onCambiarPagina,
+  onCambiarPorPagina,
 }: ClientesTableProps) {
   const [clienteEditando, setClienteEditando] = useState<Cliente | null>(null);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -208,6 +231,64 @@ export function ClientesTable({
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {!cargando && !error && totalFiltrados > 0 && (
+          <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex items-center gap-3 text-xs text-slate-600">
+              <span>
+                Mostrando{' '}
+                <strong className="font-medium text-slate-900">
+                  {(pagina - 1) * porPagina + 1}
+                </strong>
+                –
+                <strong className="font-medium text-slate-900">
+                  {Math.min(pagina * porPagina, totalFiltrados)}
+                </strong>{' '}
+                de{' '}
+                <strong className="font-medium text-slate-900">
+                  {totalFiltrados}
+                </strong>
+              </span>
+              <label className="inline-flex items-center gap-1.5">
+                <span>Filas:</span>
+                <select
+                  value={porPagina}
+                  onChange={(e) => onCambiarPorPagina(Number(e.target.value))}
+                  aria-label="Filas por página"
+                  className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                >
+                  <option value={10}>10</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 sm:justify-end">
+              <button
+                type="button"
+                onClick={() => onCambiarPagina(pagina - 1)}
+                disabled={pagina <= 1}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Anterior
+              </button>
+              <span className="text-xs font-medium text-slate-600 tabular-nums">
+                Página {pagina} de {totalPaginas}
+              </span>
+              <button
+                type="button"
+                onClick={() => onCambiarPagina(pagina + 1)}
+                disabled={pagina >= totalPaginas}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Siguiente
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         )}
       </section>
