@@ -175,12 +175,11 @@ export function ClientesTable({
                       <th
                         key={columna.campo}
                         scope="col"
-                        className={`px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-600 ${
-                          columna.campo === 'monto' ||
+                        className={`px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-600 ${columna.campo === 'monto' ||
                           columna.campo === 'interes'
-                            ? 'text-right'
-                            : ''
-                        }`}
+                          ? 'text-right'
+                          : ''
+                          }`}
                       >
                         <button
                           type="button"
